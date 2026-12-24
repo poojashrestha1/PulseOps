@@ -19,6 +19,10 @@ fault tolerance, and modular software development.
 - Graceful degradation when metrics are unavailable
 - Error logging
 - Graceful shutdown using Ctrl+C
+- Command-line interface (CLI) support
+- Single-run and continuous monitoring modes
+- Configurable monitoring interval
+- Command-line input validation
 
 ## Technology Stack
 
@@ -26,6 +30,7 @@ fault tolerance, and modular software development.
 - psutil
 - Python logging module
 - Git
+- argparse 
 
 ## Project Structure
 
@@ -45,21 +50,25 @@ pulseops/
 | `alerts.py` | Metric validation, threshold evaluation, and system health classification |
 | `monitor.py` | Continuous monitoring, alert management, and recovery detection |
 
-## Architecture
+## Application Architecture
 
 ```mermaid
 flowchart TD
-    A[main.py] --> B[Startup Snapshot]
-    A --> C[monitor.py]
-    C --> D[collector.py]
-    D --> E[System Metrics]
-    E --> F[alerts.py]
-    F --> G[System Health Status]
-    G --> H[Alert and Recovery Management]
-    H --> I[Display Results]
-    I --> J[Wait 5 Seconds]
-    J --> C
-    D --> K[Error Logs]
+    A[main.py] --> B[Parse CLI Arguments]
+    B --> C[Validate Arguments]
+    C --> D[Startup Snapshot]
+    D --> E{Watch Mode Enabled?}
+    E -->|No| F[Exit Application]
+    E -->|Yes| G[monitor.py]
+    G --> H[collector.py]
+    H --> I[Collect System Metrics]
+    I --> J[alerts.py]
+    J --> K[Evaluate System Health]
+    K --> L[Alert and Recovery Management]
+    L --> M[Display Results]
+    M --> N[Wait Configured Interval]
+    N --> G
+    H --> O[Collection Error Logs]
 ```
 
 ## Installation
@@ -98,9 +107,51 @@ pip install -r requirements.txt
 
 ### 5. Run the application
 
+
+
+### Single-run Mode
+
+Display the initial system snapshot and exit.
+
 ```bash
 python main.py
 ```
+
+### Continuous Monitoring Mode
+
+Monitor system resources at the default interval of 5 seconds.
+
+```bash
+python main.py --watch
+```
+
+### Custom Monitoring Interval
+
+Specify a custom monitoring interval in seconds.
+
+```bash
+python main.py --watch --interval 10
+```
+
+### Help
+
+Display available command-line arguments.
+
+```bash
+python main.py --help
+```
+
+### CLI Arguments
+
+| Argument | Description | Default |
+|---|---|---|
+| `--watch` | Enable continuous monitoring | False |
+| `--interval` | Monitoring interval in seconds | 5 |
+| `--help` | Display usage instructions | N/A |
+
+The monitoring interval must be a positive integer.
+
+Press `Ctrl+C` to stop continuous monitoring gracefully.
 
 ## Monitoring Workflow
 

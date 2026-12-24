@@ -4,9 +4,35 @@ import platform
 import collector
 import logging
 import monitor
+import argparse
 
 
 def main():
+
+    # Parse command-line arguments
+
+    parser = argparse.ArgumentParser(
+        description="PulseOps System Monitor"
+    )
+
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Enable continuous monitoring"
+    )
+
+    parser.add_argument(
+        "--interval",
+        type=int,
+        help="Monitoring interval in seconds (default: 5)",
+        default=5
+    )
+
+    args = parser.parse_args()
+
+    if args.interval <= 0:
+        parser.error("--interval must be greater than zero")
+
     print("=================================")
     print("     PULSEOPS SYSTEM MONITOR")
     print("=================================\n")
@@ -34,7 +60,9 @@ def main():
         print("Uptime: Unavailable")
 
     # Start continuous monitoring
-    monitor.monitor()
+    if args.watch:
+        time.sleep(0.1)
+        monitor.monitor(args.interval)
 
 
 if __name__ == "__main__":
