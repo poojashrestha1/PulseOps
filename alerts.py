@@ -1,19 +1,3 @@
-THRESHOLDS = {
-    "CPU": {
-        "Warning": 70,
-        "Critical": 90
-    },
-    "Memory": {
-        "Warning": 75,
-        "Critical": 90
-    },
-    "Disk": {
-        "Warning": 80,
-        "Critical": 95
-    }
-}
-
-
 def evaluate_metric(metric_name, value, thresholds):
 
     # Validate metric name

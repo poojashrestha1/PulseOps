@@ -3,32 +3,17 @@ import collector
 import alerts
 
 
-# test_metrics = [
-#     {"CPU": 20, "Memory": 40, "Disk": 30},
-#     {"CPU": 95, "Memory": 40, "Disk": 30},
-#     {"CPU": 96, "Memory": 40, "Disk": 30},
-#     {"CPU": 20, "Memory": 40, "Disk": 30},
-#     {"CPU": 95, "Memory": 40, "Disk": 30},
-#     {"CPU": 96, "Memory": 40, "Disk": 30},
-#     {"CPU": 96, "Memory": 40, "Disk": 30},
-#     {"CPU": 98, "Memory": 40, "Disk": 30},
-#     {"CPU": 99, "Memory": 40, "Disk": 30},
-#     {"CPU": None, "Memory": 40, "Disk": 30},
-#     {"CPU": 75, "Memory": 40, "Disk": 30},
-#     {"CPU": 20, "Memory": 40, "Disk": 30},
-#     {"CPU": 25, "Memory": 40, "Disk": 30}
-# ]
+def monitor(config):
 
+    # Extract configuration settings
+    interval = config["interval"]
+    thresholds = config["thresholds"]
+    consecutive_critical = config["consecutive_critical"]
+    consecutive_healthy = config["consecutive_healthy"]
 
-def monitor(interval=5):
-    # Start continuous monitoring
-    # Collect fresh metrics
-    # Evaluate system health
-    # Display results
-    # Wait before the next iteration
-    # Handle graceful shutdown
-
+    # Initialize monitoring state
     count = 0
+    healthy_count = 0
     alert_active = False
 
     print("PulseOps monitoring started.")
@@ -36,13 +21,12 @@ def monitor(interval=5):
 
     try:
         while True:
-        # for data in test_metrics: # for test purposes
 
             # Collect fresh metrics
             data = collector.collect_metrics()
 
             # Evaluate overall system health
-            status = alerts.evaluate_system(data, alerts.THRESHOLDS)
+            status = alerts.evaluate_system(data, thresholds)
 
             # Display metrics
             print("\n" + "-" * 40)
@@ -62,19 +46,28 @@ def monitor(interval=5):
             elif not alert_active:
                 count = 0
 
-            # Trigger alert after three consecutive critical readings
-            if count >= 3 and not alert_active:
+            # Trigger alert
+            if count >= consecutive_critical and not alert_active:
                 alert_active = True
                 print("ALERT: System is in a critical state.")
 
-            # Detect system recovery
-            if status == "HEALTHY" and alert_active:
-                alert_active = False
-                count = 0
-                print("RECOVERY: System has returned to a healthy state.")
+            # Track consecutive healthy readings
+            if alert_active:
+                if status == "HEALTHY":
+                    healthy_count += 1
+                else:
+                    healthy_count = 0
+
+                # Detect system recovery
+                if healthy_count >= consecutive_healthy:
+                    alert_active = False
+                    count = 0
+                    healthy_count = 0
+                    print("RECOVERY: System has returned to a healthy state.")
 
             # Display monitoring state
             print("Critical Reading Count:", count)
+            print("Healthy Reading Count:", healthy_count)
             print("Alert Active:", alert_active)
 
             # Wait before the next collection
@@ -82,4 +75,3 @@ def monitor(interval=5):
 
     except KeyboardInterrupt:
         print("\nMonitoring stopped gracefully.")
-

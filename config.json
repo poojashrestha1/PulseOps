@@ -1,0 +1,19 @@
+{
+  "interval": 3,
+  "thresholds": {
+    "CPU": {
+      "Warning": 70,
+      "Critical": 90
+    },
+    "Memory": {
+      "Warning": 75,
+      "Critical": 90
+    },
+    "Disk": {
+      "Warning": 80,
+      "Critical": 95
+    }
+  },
+  "consecutive_critical": 3,
+  "consecutive_healthy": 1
+}
