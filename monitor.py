@@ -3,6 +3,9 @@ import collector
 import alerts
 import socket
 import storage
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def monitor(config):
@@ -83,10 +86,13 @@ def monitor(config):
                 "Overall Status": status
             }
 
-            store_records = storage.save_metrics(record, "./metrics.csv")
+            # save_metrics() returns None on success and an error message on failure.
+            storage_error = storage.save_metrics(record, "./metrics.csv")
 
-            if store_records is not None:
-                print(store_records)
+            # Display and log the error without interrupting monitoring.
+            if storage_error is not None:
+                print(storage_error)
+                logger.error(storage_error)
 
 
 
