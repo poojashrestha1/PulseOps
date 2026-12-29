@@ -1,6 +1,8 @@
 import time
 import collector
 import alerts
+import socket
+import storage
 
 
 def monitor(config):
@@ -10,6 +12,7 @@ def monitor(config):
     thresholds = config["thresholds"]
     consecutive_critical = config["consecutive_critical"]
     consecutive_healthy = config["consecutive_healthy"]
+    hostname = socket.gethostname()
 
     # Initialize monitoring state
     count = 0
@@ -30,7 +33,8 @@ def monitor(config):
 
             # Display metrics
             print("\n" + "-" * 40)
-            print("Timestamp:", time.strftime("%Y-%m-%d %H:%M:%S"))
+            timestamp =  time.strftime("%Y-%m-%d %H:%M:%S")
+            print("Timestamp:",timestamp)
 
             for metric_name, value in data.items():
                 if value is None:
@@ -69,6 +73,22 @@ def monitor(config):
             print("Critical Reading Count:", count)
             print("Healthy Reading Count:", healthy_count)
             print("Alert Active:", alert_active)
+
+            record = {
+                "Timestamp": timestamp,
+                "Hostname": hostname,
+                "CPU Usage": data["CPU"],
+                "Memory Usage": data["Memory"],
+                "Disk Usage": data["Disk"],
+                "Overall Status": status
+            }
+
+            store_records = storage.save_metrics(record, "./metrics.csv")
+
+            if store_records is not None:
+                print(store_records)
+
+
 
             # Wait before the next collection
             time.sleep(interval)
